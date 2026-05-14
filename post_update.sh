@@ -99,7 +99,7 @@ all_platforms+=" -DCONFIG_MAX_DECODE_PROFILE=0"
 all_platforms+=" -DCONFIG_NORMAL_TILE_MODE=1"
 all_platforms+=" -DCONFIG_PIC=1"
 
-toolchain="-DCMAKE_TOOLCHAIN_FILE=${SRC}/build/cmake/toolchains"
+toolchain="-DCMAKE_TOOLCHAIN_FILE=${SRC}/cmake/toolchains"
 
 reset_dirs x86
 gen_config_files x86 "${toolchain}/i686-linux-gcc.cmake ${all_platforms}"
