@@ -14,12 +14,12 @@ third_party {
   last_upgrade_date {
     year: 2026
     month: 5
-    day: 14
+    day: 22
   }
   identifier {
     type: "Git"
     value: "https://aomedia.googlesource.com/aom/"
-    version: "047d8cf6168feafe1300eb6902000dd1a03d5549"
-    closest_version: "v3.14.0"
+    version: "03087864cf4bea6abb0d28f95cf7843511413d8f"
+    closest_version: "v3.14.1"
   }
 }
