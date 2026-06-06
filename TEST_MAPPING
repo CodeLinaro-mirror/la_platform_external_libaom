@@ -1,10 +1,10 @@
 {
-  "postsubmit": [
+  "presubmit": [
     {
       "name": "MctsMediaV2TestCases",
       "options": [
         {
-          "instrumentation-arg": "codec-prefix:=c2.android.av1.encoder"
+          "instrumentation-arg": "codec-prefix:=c2.android.av1"
         }
       ]
     }

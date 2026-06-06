@@ -21,7 +21,9 @@ if("${AOM_ROOT}" STREQUAL "${AOM_CONFIG_DIR}")
                 "And re-run CMake from the aom_build directory.")
 endif()
 
-project(AOM C CXX)
+# VERSION is the release version of the library. It should be updated at the
+# same time as the LT_* variables.
+project(AOM LANGUAGES C CXX VERSION 3.14.1)
 
 # GENERATED source property global visibility.
 if(POLICY CMP0118)
@@ -54,9 +56,11 @@ endif()
 # passed to libtool.
 #
 # We set SO_FILE_VERSION = [c-a].a.r
-set(LT_CURRENT 15)
+#
+# The VERSION number in project() should be updated when these variables are.
+set(LT_CURRENT 17)
 set(LT_REVISION 1)
-set(LT_AGE 12)
+set(LT_AGE 14)
 math(EXPR SO_VERSION "${LT_CURRENT} - ${LT_AGE}")
 set(SO_FILE_VERSION "${SO_VERSION}.${LT_AGE}.${LT_REVISION}")
 unset(LT_CURRENT)
@@ -66,7 +70,7 @@ unset(LT_AGE)
 # Enable generators like Xcode and Visual Studio to place projects in folders.
 set_property(GLOBAL PROPERTY USE_FOLDERS TRUE)
 
-include("${AOM_ROOT}/build/cmake/aom_configure.cmake")
+include("${AOM_ROOT}/cmake/aom_configure.cmake")
 if(CONFIG_THREE_PASS)
   include("${AOM_ROOT}/common/ivf_dec.cmake")
 endif()
@@ -76,9 +80,9 @@ include("${AOM_ROOT}/aom_ports/aom_ports.cmake")
 include("${AOM_ROOT}/aom_scale/aom_scale.cmake")
 include("${AOM_ROOT}/aom_util/aom_util.cmake")
 include("${AOM_ROOT}/av1/av1.cmake")
-include("${AOM_ROOT}/build/cmake/aom_install.cmake")
-include("${AOM_ROOT}/build/cmake/sanitizers.cmake")
-include("${AOM_ROOT}/build/cmake/util.cmake")
+include("${AOM_ROOT}/cmake/aom_install.cmake")
+include("${AOM_ROOT}/cmake/sanitizers.cmake")
+include("${AOM_ROOT}/cmake/util.cmake")
 include("${AOM_ROOT}/test/test.cmake")
 
 list(APPEND AOM_RTCD_SOURCES
@@ -91,7 +95,7 @@ list(APPEND AOM_RTCD_SOURCES
             "${AOM_ROOT}/aom_scale/aom_scale_rtcd.c"
             "${AOM_ROOT}/av1/common/av1_rtcd_defs.pl"
             "${AOM_ROOT}/av1/common/av1_rtcd.c"
-            "${AOM_ROOT}/build/cmake/rtcd.pl")
+            "${AOM_ROOT}/cmake/rtcd.pl")
 
 list(APPEND AOM_LIBWEBM_SOURCES
             "${AOM_ROOT}/third_party/libwebm/common/hdr_util.cc"
@@ -147,10 +151,12 @@ list(APPEND AOM_SOURCES
             "${AOM_ROOT}/aom/aom_codec.h"
             "${AOM_ROOT}/aom/aom_decoder.h"
             "${AOM_ROOT}/aom/aom_encoder.h"
+            "${AOM_ROOT}/aom/aom_ext_ratectrl.h"
             "${AOM_ROOT}/aom/aom_external_partition.h"
             "${AOM_ROOT}/aom/aom_frame_buffer.h"
             "${AOM_ROOT}/aom/aom_image.h"
             "${AOM_ROOT}/aom/aom_integer.h"
+            "${AOM_ROOT}/aom/aom_tpl.h"
             "${AOM_ROOT}/aom/aomcx.h"
             "${AOM_ROOT}/aom/aomdx.h"
             "${AOM_ROOT}/aom/internal/aom_codec_internal.h"
@@ -224,29 +230,27 @@ add_custom_command(OUTPUT "${AOM_CONFIG_DIR}/config/aom_version.h"
                            -DAOM_ROOT=${AOM_ROOT}
                            -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
                            -DPERL_EXECUTABLE=${PERL_EXECUTABLE} -P
-                           "${AOM_ROOT}/build/cmake/version.cmake"
+                           "${AOM_ROOT}/cmake/version.cmake"
                    COMMENT "Writing aom_version.h"
                    VERBATIM)
 
 add_custom_target(aom_version_check
-                  COMMAND ${CMAKE_COMMAND}
-                          -DAOM_CONFIG_DIR=${AOM_CONFIG_DIR}
-                          -DAOM_ROOT=${AOM_ROOT}
-                          -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
-                          -DPERL_EXECUTABLE=${PERL_EXECUTABLE} -P
-                          "${AOM_ROOT}/build/cmake/version.cmake"
+                  COMMAND ${CMAKE_COMMAND} -DAOM_CONFIG_DIR=${AOM_CONFIG_DIR}
+                                           -DAOM_ROOT=${AOM_ROOT}
+                                           -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+                                           -DPERL_EXECUTABLE=${PERL_EXECUTABLE}
+                                           -P "${AOM_ROOT}/cmake/version.cmake"
                   COMMENT "Updating version info if necessary."
                   VERBATIM)
 
 if(BUILD_SHARED_LIBS AND NOT MSVC)
   # Generate version file immediately for non-MSVC shared builds: The version
   # string is needed for the aom target.
-  execute_process(COMMAND ${CMAKE_COMMAND}
-                          -DAOM_CONFIG_DIR=${AOM_CONFIG_DIR}
-                          -DAOM_ROOT=${AOM_ROOT}
-                          -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
-                          -DPERL_EXECUTABLE=${PERL_EXECUTABLE} -P
-                          "${AOM_ROOT}/build/cmake/version.cmake")
+  execute_process(COMMAND ${CMAKE_COMMAND} -DAOM_CONFIG_DIR=${AOM_CONFIG_DIR}
+                                           -DAOM_ROOT=${AOM_ROOT}
+                                           -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
+                                           -DPERL_EXECUTABLE=${PERL_EXECUTABLE}
+                                           -P "${AOM_ROOT}/cmake/version.cmake")
 endif()
 
 add_dependencies(aom_version aom_version_check)
@@ -266,6 +270,44 @@ add_rtcd_build_step("${AOM_ROOT}/av1/common/av1_rtcd_defs.pl"
 add_library(aom_rtcd OBJECT ${AOM_RTCD_SOURCES})
 add_dependencies(aom_rtcd aom_version)
 
+if(CONFIG_HIGHWAY)
+  list(APPEND AOM_HIGHWAY_SOURCES
+              "${AOM_ROOT}/third_party/highway/hwy/abort.h"
+              "${AOM_ROOT}/third_party/highway/hwy/aligned_allocator.h"
+              "${AOM_ROOT}/third_party/highway/hwy/base.h"
+              "${AOM_ROOT}/third_party/highway/hwy/cache_control.h"
+              "${AOM_ROOT}/third_party/highway/hwy/per_target.h"
+              "${AOM_ROOT}/third_party/highway/hwy/print.h"
+              "${AOM_ROOT}/third_party/highway/hwy/foreach_target.h"
+              "${AOM_ROOT}/third_party/highway/hwy/highway_export.h"
+              "${AOM_ROOT}/third_party/highway/hwy/highway.h"
+              "${AOM_ROOT}/third_party/highway/hwy/print-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/timer-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/detect_compiler_arch.h"
+              "${AOM_ROOT}/third_party/highway/hwy/detect_targets.h"
+              "${AOM_ROOT}/third_party/highway/hwy/targets.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/arm_neon-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/arm_sve-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/emu128-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/generic_ops-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/scalar-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/set_macros-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/shared-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/x86_128-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/x86_256-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/x86_512-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/ops/x86_avx3-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/contrib/algo/copy-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/contrib/algo/find-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/contrib/algo/transform-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/contrib/dot/dot-inl.h"
+              "${AOM_ROOT}/third_party/highway/hwy/contrib/image/image.h"
+              "${AOM_ROOT}/third_party/highway/hwy/contrib/math/math-inl.h")
+  add_definitions(-DHWY_HEADER_ONLY)
+  add_library(aom_hwy OBJECT ${AOM_HIGHWAY_SOURCES})
+  set(AOM_LIB_TARGETS ${AOM_LIB_TARGETS} aom_hwy)
+endif()
+
 if(ENABLE_EXAMPLES)
   add_library(aom_encoder_stats OBJECT ${AOM_ENCODER_STATS_SOURCES})
   set(AOM_LIB_TARGETS ${AOM_LIB_TARGETS} aom_encoder_stats)
@@ -281,9 +323,11 @@ else()
   set(target_objs_aom $<TARGET_OBJECTS:aom_obj>)
 endif()
 add_library(aom ${target_objs_aom} $<TARGET_OBJECTS:aom_rtcd>)
+target_include_directories(aom PUBLIC $<INSTALL_INTERFACE:include>)
 
 if(BUILD_SHARED_LIBS)
   add_library(aom_static STATIC ${target_objs_aom} $<TARGET_OBJECTS:aom_rtcd>)
+  target_include_directories(aom_static PUBLIC $<INSTALL_INTERFACE:include>)
   set_target_properties(aom_static PROPERTIES OUTPUT_NAME aom)
   if(MSVC OR (WIN32 AND NOT MINGW))
     # Fix race condition between the import library and the static library.
@@ -755,6 +799,15 @@ if(ENABLE_EXAMPLES AND CONFIG_AV1_ENCODER AND CONFIG_AV1_DECODER)
   list(APPEND AOM_APP_TARGETS lightfield_bitstream_parsing)
 endif()
 
+if(ENABLE_EXAMPLES AND CONFIG_AV1_ENCODER)
+  add_executable(low_complexity_mode_encoder
+                 "${AOM_ROOT}/examples/low_complexity_mode_encoder.c"
+                 $<TARGET_OBJECTS:aom_common_app_util>
+                 $<TARGET_OBJECTS:aom_encoder_app_util>)
+  list(APPEND AOM_EXAMPLE_TARGETS low_complexity_mode_encoder)
+  list(APPEND AOM_APP_TARGETS low_complexity_mode_encoder)
+endif()
+
 foreach(aom_app ${AOM_APP_TARGETS})
   target_link_libraries(${aom_app} ${AOM_LIB_LINK_TYPE} aom)
 endforeach()
@@ -873,7 +926,7 @@ if(BUILD_SHARED_LIBS)
     endif()
   endif()
 
-  include("${AOM_ROOT}/build/cmake/exports.cmake")
+  include("${AOM_ROOT}/cmake/exports.cmake")
   setup_exports_target()
 endif()
 
@@ -960,7 +1013,7 @@ add_custom_target(dist
                           -DAOM_DIST_INCLUDES="${AOM_INSTALL_INCS}"
                           -DAOM_DIST_LIBS=$<TARGET_FILE:aom>
                           -DENABLE_DOCS=${ENABLE_DOCS} -P
-                          "${AOM_ROOT}/build/cmake/dist.cmake"
+                          "${AOM_ROOT}/cmake/dist.cmake"
                   DEPENDS ${AOM_INSTALL_BINS} ${AOM_INSTALL_LIBS}
                           ${AOM_INSTALL_INCS} ${AOM_EXAMPLE_TARGETS}
                           ${AOM_TOOL_TARGETS})
@@ -990,7 +1043,8 @@ file(WRITE "${libaom_srcs_txt_file}" "# This file is generated. DO NOT EDIT.\n")
 # Static source file list first.
 foreach(aom_source_var ${aom_source_vars})
   foreach(file ${${aom_source_var}})
-    if(NOT "${file}" MATCHES "${AOM_CONFIG_DIR}")
+    string(FIND "${file}" "${AOM_CONFIG_DIR}" aom_find_substring_index)
+    if(aom_find_substring_index EQUAL -1)
       string(REPLACE "${AOM_ROOT}/" "" file "${file}")
       if(NOT CONFIG_AV1_DECODER AND "${file}" MATCHES "aom_decoder")
         continue()
@@ -1004,7 +1058,8 @@ file(APPEND "${libaom_srcs_txt_file}"
      "# Files below this line are generated by the libaom build system.\n")
 foreach(aom_source_var ${aom_source_vars})
   foreach(file ${${aom_source_var}})
-    if("${file}" MATCHES "${AOM_CONFIG_DIR}")
+    string(FIND "${file}" "${AOM_CONFIG_DIR}" aom_find_substring_index)
+    if(NOT aom_find_substring_index EQUAL -1)
       string(REPLACE "${AOM_CONFIG_DIR}/" "" file "${file}")
       file(APPEND "${libaom_srcs_txt_file}" "${file}\n")
     endif()
@@ -1016,13 +1071,15 @@ set(libaom_srcs_gni_file "${AOM_CONFIG_DIR}/libaom_srcs.gni")
 file(WRITE "${libaom_srcs_gni_file}" "# This file is generated. DO NOT EDIT.\n")
 
 foreach(aom_source_var ${aom_source_vars})
-  if("${${aom_source_var}}" MATCHES "${AOM_ROOT}")
+  string(FIND "${${aom_source_var}}" "${AOM_ROOT}" aom_find_substring_index)
+  if(NOT aom_find_substring_index EQUAL -1)
     string(TOLOWER ${aom_source_var} aom_source_var_lowercase)
     file(APPEND "${libaom_srcs_gni_file}" "\n${aom_source_var_lowercase} = [\n")
   endif()
 
   foreach(file ${${aom_source_var}})
-    if(NOT "${file}" MATCHES "${AOM_CONFIG_DIR}")
+    string(FIND "${file}" "${AOM_CONFIG_DIR}" aom_find_substring_index)
+    if(aom_find_substring_index EQUAL -1)
       string(REPLACE "${AOM_ROOT}" "//third_party/libaom/source/libaom" file
                      "${file}")
       if(NOT CONFIG_AV1_DECODER AND "${file}" MATCHES "aom_decoder")
@@ -1032,7 +1089,8 @@ foreach(aom_source_var ${aom_source_vars})
     endif()
   endforeach()
 
-  if("${${aom_source_var}}" MATCHES "${AOM_ROOT}")
+  string(FIND "${${aom_source_var}}" "${AOM_ROOT}" aom_find_substring_index)
+  if(NOT aom_find_substring_index EQUAL -1)
     file(APPEND "${libaom_srcs_gni_file}" "]\n")
   endif()
 endforeach()
@@ -1041,20 +1099,25 @@ file(APPEND "${libaom_srcs_gni_file}"
      "\n# Files below this line are generated by the libaom build system.\n")
 
 foreach(aom_source_var ${aom_source_vars})
-  if("${${aom_source_var}}" MATCHES "${AOM_CONFIG_DIR}")
+  string(FIND "${${aom_source_var}}" "${AOM_CONFIG_DIR}"
+              aom_find_substring_index)
+  if(NOT aom_find_substring_index EQUAL -1)
     string(TOLOWER ${aom_source_var} aom_source_var_lowercase)
     file(APPEND "${libaom_srcs_gni_file}"
          "\n${aom_source_var_lowercase}_gen = [\n")
   endif()
   foreach(file ${${aom_source_var}})
-    if(NOT "${file}" MATCHES "${AOM_ROOT}")
+    string(FIND "${file}" "${AOM_ROOT}" aom_find_substring_index)
+    if(aom_find_substring_index EQUAL -1)
       string(REPLACE "${AOM_CONFIG_DIR}" "//third_party/libaom/source/libaom"
                      file "${file}")
       file(APPEND "${libaom_srcs_gni_file}" "  \"${file}\",\n")
     endif()
   endforeach()
 
-  if("${${aom_source_var}}" MATCHES "${AOM_CONFIG_DIR}")
+  string(FIND "${${aom_source_var}}" "${AOM_CONFIG_DIR}"
+              aom_find_substring_index)
+  if(NOT aom_find_substring_index EQUAL -1)
     file(APPEND "${libaom_srcs_gni_file}" "]\n")
   endif()
 endforeach()

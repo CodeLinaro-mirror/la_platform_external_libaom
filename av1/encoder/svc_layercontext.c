@@ -66,7 +66,8 @@ void av1_init_layer_context(AV1_COMP *const cpi) {
       // Initialize the cyclic refresh parameters. If spatial layers are used
       // (i.e., ss_number_layers > 1), these need to be updated per spatial
       // layer. Cyclic refresh is only applied on base temporal layer.
-      if (svc->number_spatial_layers > 1 && tl == 0) {
+      if (svc->number_spatial_layers > 1 && tl == 0 &&
+          cpi->oxcf.q_cfg.aq_mode == CYCLIC_REFRESH_AQ) {
         lc->sb_index = 0;
         lc->actual_num_seg1_blocks = 0;
         lc->actual_num_seg2_blocks = 0;
@@ -89,6 +90,7 @@ void av1_init_layer_context(AV1_COMP *const cpi) {
 bool av1_alloc_layer_context(AV1_COMP *cpi, int num_layers) {
   SVC *const svc = &cpi->svc;
   if (svc->layer_context == NULL || svc->num_allocated_layers < num_layers) {
+    av1_free_svc_cyclic_refresh(cpi);
     assert(num_layers > 1);
     aom_free(svc->layer_context);
     svc->num_allocated_layers = 0;
@@ -153,6 +155,7 @@ void av1_update_layer_context_change_config(AV1_COMP *const cpi,
       // or number of spatial layers has changed.
       // Cyclic refresh is only applied on base temporal layer.
       if (svc->number_spatial_layers > 1 && tl == 0 &&
+          cpi->oxcf.q_cfg.aq_mode == CYCLIC_REFRESH_AQ &&
           (lc->map == NULL ||
            svc->prev_number_spatial_layers != svc->number_spatial_layers)) {
         lc->sb_index = 0;
@@ -186,7 +189,8 @@ void av1_update_temporal_layer_framerate(AV1_COMP *const cpi) {
   RATE_CONTROL *const lrc = &lc->rc;
   const int tl = svc->temporal_layer_id;
   lc->framerate = cpi->framerate / lc->framerate_factor;
-  lrc->avg_frame_bandwidth = (int)round(lc->target_bandwidth / lc->framerate);
+  lrc->avg_frame_bandwidth =
+      saturate_cast_double_to_int(round(lc->target_bandwidth / lc->framerate));
   lrc->max_frame_bandwidth = cpi->rc.max_frame_bandwidth;
   // Update the average layer frame size (non-cumulative per-frame-bw).
   if (tl == 0) {
@@ -384,10 +388,10 @@ int av1_svc_primary_ref_frame(const AV1_COMP *const cpi) {
 
 void av1_free_svc_cyclic_refresh(AV1_COMP *const cpi) {
   SVC *const svc = &cpi->svc;
-  for (int sl = 0; sl < svc->number_spatial_layers; ++sl) {
-    for (int tl = 0; tl < svc->number_temporal_layers; ++tl) {
-      int layer = LAYER_IDS_TO_IDX(sl, tl, svc->number_temporal_layers);
-      LAYER_CONTEXT *const lc = &svc->layer_context[layer];
+  if (svc->layer_context == NULL) return;
+  for (int i = 0; i < svc->num_allocated_layers; ++i) {
+    LAYER_CONTEXT *const lc = &svc->layer_context[i];
+    if (lc->map) {
       aom_free(lc->map);
       lc->map = NULL;
     }
@@ -454,10 +458,6 @@ void av1_one_pass_cbr_svc_start_layer(AV1_COMP *const cpi) {
   cm->height = height;
   alloc_mb_mode_info_buffers(cpi);
   av1_update_frame_size(cpi);
-  if (svc->spatial_layer_id == svc->number_spatial_layers - 1) {
-    svc->mi_cols_full_resoln = cm->mi_params.mi_cols;
-    svc->mi_rows_full_resoln = cm->mi_params.mi_rows;
-  }
 }
 
 enum {
@@ -477,9 +477,13 @@ void av1_set_svc_fixed_mode(AV1_COMP *const cpi) {
   RTC_REF *const rtc_ref = &cpi->ppi->rtc_ref;
   int i;
   assert(svc->use_flexible_mode == 0);
+  assert(svc->number_spatial_layers >= 1 && svc->number_temporal_layers >= 1);
   // Fixed SVC mode only supports at most 3 spatial or temporal layers.
-  assert(svc->number_spatial_layers >= 1 && svc->number_spatial_layers <= 3 &&
-         svc->number_temporal_layers >= 1 && svc->number_temporal_layers <= 3);
+  if (svc->number_spatial_layers > 3 || svc->number_temporal_layers > 3) {
+    aom_internal_error(&cpi->ppi->error, AOM_CODEC_INVALID_PARAM,
+                       "Invalid number of spatial/temporal layers for fixed "
+                       "SVC mode (max: 3)");
+  }
   rtc_ref->set_ref_frame_config = 1;
   int superframe_cnt = svc->current_superframe;
   // Set the reference map buffer idx for the 7 references:
@@ -694,8 +698,8 @@ int av1_svc_get_min_ref_dist(const AV1_COMP *cpi) {
   for (unsigned int i = 0; i < INTER_REFS_PER_FRAME; i++) {
     if (rtc_ref->reference[i]) {
       const int ref_frame_map_idx = rtc_ref->ref_idx[i];
-      const int dist =
-          current_frame_num - rtc_ref->buffer_time_index[ref_frame_map_idx];
+      const int dist = (1 + current_frame_num) -
+                       rtc_ref->buffer_time_index[ref_frame_map_idx];
       if (dist < min_dist) min_dist = dist;
     }
   }

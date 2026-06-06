@@ -889,6 +889,8 @@ static inline void restore_extra_coding_context(AV1_COMP *cpi) {
   restore_cdef_coding_context(&cm->cdef_info, &cc->cdef_info);
   cpi->rc = cc->rc;
   cpi->ppi->mv_stats = cc->mv_stats;
+  cpi->common.current_frame.frame_number = cc->frame_number;
+  cpi->frame_index_set = cc->frame_index_set;
 }
 
 static inline int equal_dimensions_and_border(const YV12_BUFFER_CONFIG *a,
@@ -1018,6 +1020,8 @@ void av1_setup_frame(AV1_COMP *cpi);
 
 BLOCK_SIZE av1_select_sb_size(const AV1EncoderConfig *const oxcf, int width,
                               int height, int number_spatial_layers);
+
+void av1_apply_roi_map(AV1_COMP *cpi);
 
 void av1_apply_active_map(AV1_COMP *cpi);
 

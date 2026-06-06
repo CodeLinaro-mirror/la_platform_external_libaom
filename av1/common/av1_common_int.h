@@ -139,6 +139,7 @@ typedef struct RefCntBuffer {
   unsigned int ref_display_order_hint[INTER_REFS_PER_FRAME];
   // Frame's level within the hierarchical structure.
   unsigned int pyramid_level;
+  int base_qindex;
   MV_REF *mvs;
   uint8_t *seg_map;
   struct segmentation seg;
@@ -169,6 +170,8 @@ typedef struct RefCntBuffer {
   int8_t mode_deltas[MAX_MODE_LF_DELTAS];
 
   FRAME_CONTEXT frame_context;
+
+  int filter_level[2];
 } RefCntBuffer;
 
 typedef struct BufferPool {
@@ -620,6 +623,11 @@ struct CommonQuantParams {
   int base_qindex;
 
   /*!
+   * Sharpness adjustment in the quantization process.
+   */
+  int sharpness;
+
+  /*!
    * Delta of qindex (from base_qindex) for Y plane DC coefficient.
    * Note: y_ac_delta_q is implicitly 0.
    */
@@ -696,8 +704,9 @@ struct CommonQuantParams {
 
   /*!
    * Flag indicating whether quantization matrices are being used:
-   *  - If true, qm_level_y, qm_level_u and qm_level_v indicate the level
-   *    indices to be used to access appropriate global quant matrix tables.
+   *  - If true, qmatrix_level_y, qmatrix_level_u and qmatrix_level_v indicate
+   *    the level indices to be used to access appropriate global quant matrix
+   *    tables.
    *  - If false, we implicitly use level index 'NUM_QM_LEVELS - 1'.
    */
   bool using_qmatrix;

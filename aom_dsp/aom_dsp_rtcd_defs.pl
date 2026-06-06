@@ -853,6 +853,15 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_sad64x128     avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad64x64      avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad64x32      avx2 sse2 neon neon_dotprod/;
+
+  if(aom_config("CONFIG_HIGHWAY") eq "yes") {
+    specialize qw/aom_sad128x128    avx512/;
+    specialize qw/aom_sad128x64     avx512/;
+    specialize qw/aom_sad64x128     avx512/;
+    specialize qw/aom_sad64x64      avx512/;
+    specialize qw/aom_sad64x32      avx512/;
+  }
+
   specialize qw/aom_sad32x64      avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad32x32      avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad32x16      avx2 sse2 neon neon_dotprod/;
@@ -877,6 +886,15 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_sad_skip_64x128     avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_64x64      avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_64x32      avx2 sse2 neon neon_dotprod/;
+
+  if(aom_config("CONFIG_HIGHWAY") eq "yes") {
+    specialize qw/aom_sad_skip_128x128    avx512/;
+    specialize qw/aom_sad_skip_128x64     avx512/;
+    specialize qw/aom_sad_skip_64x128     avx512/;
+    specialize qw/aom_sad_skip_64x64      avx512/;
+    specialize qw/aom_sad_skip_64x32      avx512/;
+  }
+
   specialize qw/aom_sad_skip_32x64      avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_32x32      avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_32x16      avx2 sse2 neon neon_dotprod/;
@@ -896,6 +914,15 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_sad64x64_avg   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad64x32_avg   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad32x64_avg   avx2 sse2 neon neon_dotprod/;
+
+  if(aom_config("CONFIG_HIGHWAY") eq "yes") {
+    specialize qw/aom_sad128x128_avg    avx512/;
+    specialize qw/aom_sad128x64_avg     avx512/;
+    specialize qw/aom_sad64x128_avg     avx512/;
+    specialize qw/aom_sad64x64_avg      avx512/;
+    specialize qw/aom_sad64x32_avg      avx512/;
+  }
+
   specialize qw/aom_sad32x32_avg   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad32x16_avg   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad16x32_avg        sse2 neon neon_dotprod/;
@@ -1042,6 +1069,15 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_sad64x64x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad64x32x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad32x64x4d   avx2 sse2 neon neon_dotprod/;
+
+  if(aom_config("CONFIG_HIGHWAY") eq "yes") {
+    specialize qw/aom_sad128x128x4d avx512/;
+    specialize qw/aom_sad128x64x4d  avx512/;
+    specialize qw/aom_sad64x128x4d  avx512/;
+    specialize qw/aom_sad64x64x4d   avx512/;
+    specialize qw/aom_sad64x32x4d   avx512/;
+  }
+
   specialize qw/aom_sad32x32x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad32x16x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad16x32x4d   avx2 sse2 neon neon_dotprod/;
@@ -1071,6 +1107,14 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_sad_skip_32x32x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_32x16x4d   avx2 sse2 neon neon_dotprod/;
 
+  if(aom_config("CONFIG_HIGHWAY") eq "yes") {
+    specialize qw/aom_sad_skip_128x128x4d avx512/;
+    specialize qw/aom_sad_skip_128x64x4d  avx512/;
+    specialize qw/aom_sad_skip_64x128x4d  avx512/;
+    specialize qw/aom_sad_skip_64x64x4d   avx512/;
+    specialize qw/aom_sad_skip_64x32x4d   avx512/;
+  }
+
   specialize qw/aom_sad_skip_16x64x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_16x32x4d   avx2 sse2 neon neon_dotprod/;
   specialize qw/aom_sad_skip_16x16x4d   avx2 sse2 neon neon_dotprod/;
@@ -1084,6 +1128,15 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_sad64x128x3d  avx2 neon neon_dotprod/;
   specialize qw/aom_sad64x64x3d   avx2 neon neon_dotprod/;
   specialize qw/aom_sad64x32x3d   avx2 neon neon_dotprod/;
+
+  if(aom_config("CONFIG_HIGHWAY") eq "yes") {
+    specialize qw/aom_sad128x128x3d avx512/;
+    specialize qw/aom_sad128x64x3d  avx512/;
+    specialize qw/aom_sad64x128x3d  avx512/;
+    specialize qw/aom_sad64x64x3d   avx512/;
+    specialize qw/aom_sad64x32x3d   avx512/;
+  }
+
   specialize qw/aom_sad32x64x3d   avx2 neon neon_dotprod/;
   specialize qw/aom_sad32x32x3d   avx2 neon neon_dotprod/;
   specialize qw/aom_sad32x16x3d   avx2 neon neon_dotprod/;
@@ -1351,23 +1404,23 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
   specialize qw/aom_variance8x8       sse2      neon neon_dotprod/;
   specialize qw/aom_variance8x4       sse2      neon neon_dotprod/;
   specialize qw/aom_variance4x8       sse2      neon neon_dotprod/;
-  specialize qw/aom_variance4x4       sse2      neon neon_dotprod/;
+  specialize qw/aom_variance4x4       sse2      neon/;
 
-  specialize qw/aom_sub_pixel_variance128x128   avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance128x64    avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance64x128    avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance64x64     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance64x32     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance32x64     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance32x32     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance32x16     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance16x32     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance16x16     avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance16x8      avx2 neon ssse3/;
-  specialize qw/aom_sub_pixel_variance8x16           neon ssse3/;
-  specialize qw/aom_sub_pixel_variance8x8            neon ssse3/;
-  specialize qw/aom_sub_pixel_variance8x4            neon ssse3/;
-  specialize qw/aom_sub_pixel_variance4x8            neon ssse3/;
+  specialize qw/aom_sub_pixel_variance128x128   avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance128x64    avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance64x128    avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance64x64     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance64x32     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance32x64     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance32x32     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance32x16     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance16x32     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance16x16     avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance16x8      avx2 neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance8x16           neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance8x8            neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance8x4            neon neon_dotprod ssse3/;
+  specialize qw/aom_sub_pixel_variance4x8            neon neon_dotprod ssse3/;
   specialize qw/aom_sub_pixel_variance4x4            neon ssse3/;
 
   specialize qw/aom_sub_pixel_avg_variance128x128 avx2 neon ssse3/;
@@ -1395,12 +1448,12 @@ if (aom_config("CONFIG_AV1_ENCODER") eq "yes") {
     specialize qw/aom_variance16x64 neon neon_dotprod sse2 avx2/;
     specialize qw/aom_variance64x16 neon neon_dotprod sse2 avx2/;
 
-    specialize qw/aom_sub_pixel_variance4x16 neon ssse3/;
-    specialize qw/aom_sub_pixel_variance16x4 neon avx2 ssse3/;
-    specialize qw/aom_sub_pixel_variance8x32 neon ssse3/;
-    specialize qw/aom_sub_pixel_variance32x8 neon ssse3/;
-    specialize qw/aom_sub_pixel_variance16x64 neon avx2 ssse3/;
-    specialize qw/aom_sub_pixel_variance64x16 neon ssse3/;
+    specialize qw/aom_sub_pixel_variance4x16 neon neon_dotprod ssse3/;
+    specialize qw/aom_sub_pixel_variance16x4 neon neon_dotprod avx2 ssse3/;
+    specialize qw/aom_sub_pixel_variance8x32 neon neon_dotprod ssse3/;
+    specialize qw/aom_sub_pixel_variance32x8 neon neon_dotprod ssse3/;
+    specialize qw/aom_sub_pixel_variance16x64 neon neon_dotprod avx2 ssse3/;
+    specialize qw/aom_sub_pixel_variance64x16 neon neon_dotprod ssse3/;
     specialize qw/aom_sub_pixel_avg_variance4x16 neon ssse3/;
     specialize qw/aom_sub_pixel_avg_variance16x4 neon ssse3/;
     specialize qw/aom_sub_pixel_avg_variance8x32 neon ssse3/;
