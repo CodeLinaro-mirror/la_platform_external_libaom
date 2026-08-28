@@ -13,13 +13,13 @@ third_party {
   license_note: "would be NOTICE save for Alliance for Open Media patent license:\n   libaom/PATENTS,\n and in headers for 930 other files like:\n   config/arm/config/aom_config.asm\n   config/arm/config/aom_config.c\n   ... \n   tools/txfm_analyzer/txfm_graph.h\n   tools/wrap-commit-msg.py"
   last_upgrade_date {
     year: 2026
-    month: 5
-    day: 22
+    month: 8
+    day: 26
   }
   identifier {
     type: "Git"
     value: "https://aomedia.googlesource.com/aom/"
-    version: "03087864cf4bea6abb0d28f95cf7843511413d8f"
-    closest_version: "v3.14.1"
+    version: "de4c1d1edc49723a78954d30a83690aa1937422f"
+    closest_version: "v3.15.0"
   }
 }
